@@ -1,0 +1,464 @@
+/* A report you can read top to bottom, hand to somebody, or print. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #ffffff;
+  --panel: #f6f6f4;
+  --panel-strong: #efeeec;
+  --rule: #d8d6d2;
+  --rule-soft: #e8e6e2;
+  --ink: #1d1d1b;
+  --ink-soft: #4a4a46;
+  --ink-faint: #78766f;
+  --link: #1a4f8a;
+
+  --critical: #b3261e;
+  --high: #c05621;
+  --medium: #8a6d1f;
+  --low: #2f6f4f;
+  --info: #5a6169;
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  background: var(--paper);
+  border-left: 1px solid var(--rule-soft);
+  border-right: 1px solid var(--rule-soft);
+  min-height: 100vh;
+}
+
+a {
+  color: var(--link);
+}
+
+/* --- header --------------------------------------------------------- */
+
+.head {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.head__tool {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.head__title {
+  margin: 0.25rem 0 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.35rem 2rem;
+}
+
+.facts__row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.facts dt {
+  color: var(--ink-faint);
+  flex: 0 0 5.5rem;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- sections ------------------------------------------------------- */
+
+.section {
+  margin-bottom: 2.75rem;
+}
+
+.section__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section__subtitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 2rem 0 0.75rem;
+}
+
+.lead {
+  margin: 1.25rem 0;
+  font-size: 1rem;
+}
+
+.note {
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border-left: 3px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* --- score ---------------------------------------------------------- */
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.score__value {
+  margin: 0;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.score__max {
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.score__meter {
+  flex: 1 1 12rem;
+  height: 0.6rem;
+  background: var(--panel-strong);
+  border: 1px solid var(--rule-soft);
+}
+
+.score__meter-fill {
+  display: block;
+  height: 100%;
+}
+
+.score__risk {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* --- tables --------------------------------------------------------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+}
+
+.table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+}
+
+.table__num {
+  text-align: right;
+  width: 4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table__meaning {
+  color: var(--ink-soft);
+}
+
+.table__severity {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table__severity--critical { color: var(--critical); }
+.table__severity--high     { color: var(--high); }
+.table__severity--medium   { color: var(--medium); }
+.table__severity--low      { color: var(--low); }
+.table__severity--info     { color: var(--info); }
+
+.table__severity a {
+  color: inherit;
+}
+
+.table__module {
+  text-transform: capitalize;
+  width: 7rem;
+}
+
+.table__bar {
+  width: auto;
+}
+
+.bar {
+  display: block;
+  height: 0.5rem;
+  background: var(--panel-strong);
+  border: 1px solid var(--rule-soft);
+}
+
+.bar__fill {
+  display: block;
+  height: 100%;
+}
+
+/* --- findings ------------------------------------------------------- */
+
+.group {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 2.25rem 0 0.25rem;
+}
+
+.group__count {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.group__meaning {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.finding {
+  border: 1px solid var(--rule-soft);
+  border-left: 4px solid var(--info);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  background: var(--paper);
+}
+
+.finding--critical { border-left-color: var(--critical); }
+.finding--high     { border-left-color: var(--high); }
+.finding--medium   { border-left-color: var(--medium); }
+.finding--low      { border-left-color: var(--low); }
+.finding--info     { border-left-color: var(--info); }
+.finding--accepted {
+  border-left-color: var(--info);
+  border-left-style: dashed;
+  background: transparent;
+}
+
+.accepted__until {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.references {
+  margin: 0.6rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+.accepted__reason {
+  margin: 0.6rem 0 0;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.finding__title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.finding__id {
+  display: inline-block;
+  margin-right: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.finding__desc {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* --- how to fix ----------------------------------------------------- */
+
+.fix {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--rule-soft);
+}
+
+.fix__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.fix__lead {
+  margin: 0;
+  font-weight: 500;
+}
+
+.fix__steps {
+  margin: 0.65rem 0 0;
+  padding-left: 1.3rem;
+}
+
+.fix__steps li {
+  margin-bottom: 0.35rem;
+}
+
+.fix__steps li:last-child {
+  margin-bottom: 0;
+}
+
+.fix__commands {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.85rem;
+  background: var(--panel-strong);
+  border: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- evidence ------------------------------------------------------- */
+
+.evidence {
+  margin-top: 0.85rem;
+  font-size: 0.85rem;
+}
+
+.evidence__summary {
+  cursor: pointer;
+  color: var(--ink-faint);
+  padding: 0.15rem 0;
+}
+
+.evidence__summary:hover {
+  color: var(--ink);
+}
+
+.evidence__body {
+  margin: 0.6rem 0 0;
+  padding: 0.7rem 0.85rem;
+  background: var(--panel);
+  border: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- footer --------------------------------------------------------- */
+
+.foot {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.foot p {
+  margin: 0 0 0.5rem;
+}
+
+.foot__caveat {
+  max-width: 38rem;
+}
+
+/* --- print ---------------------------------------------------------- */
+
+@media print {
+  body {
+    background: var(--paper);
+  }
+
+  .page {
+    max-width: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .finding,
+  .group {
+    break-inside: avoid;
+  }
+
+  .evidence__body {
+    max-height: none;
+  }
+
+  .evidence[open] .evidence__body {
+    overflow: visible;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

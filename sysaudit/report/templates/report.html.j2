@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t("Security audit") }} - {{ report.hostname }}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="head">
+      <p class="head__tool">SysAudit</p>
+      <h1 class="head__title">{{ t("Security audit report") }}</h1>
+      <dl class="facts">
+        <div class="facts__row"><dt>{{ t("Machine") }}</dt><dd>{{ report.hostname }}</dd></div>
+        <div class="facts__row"><dt>{{ t("System") }}</dt><dd>{{ report.os }}</dd></div>
+        <div class="facts__row"><dt>{{ t("Audited") }}</dt><dd>{{ report.audit_date }}</dd></div>
+        <div class="facts__row"><dt>{{ t("Took") }}</dt><dd>{{ report.duration_seconds }} {{ t("seconds") }}</dd></div>
+      </dl>
+    </header>
+
+    <section class="section">
+      <h2 class="section__title">{{ t("Summary") }}</h2>
+
+      <div class="score">
+        <p class="score__value" style="color: {{ score_color }};">{{ report.score }}<span class="score__max">/100</span></p>
+        <div class="score__meter">
+          <span class="score__meter-fill" style="width: {{ report.score }}%; background: {{ score_color }};"></span>
+        </div>
+        <p class="score__risk">{{ risk_label }}</p>
+      </div>
+
+      <p class="lead">{{ summary_line }}</p>
+
+      <table class="table">
+        <thead>
+          <tr><th>{{ t("Severity") }}</th><th class="table__num">{{ t("Found") }}</th><th>{{ t("What it means") }}</th></tr>
+        </thead>
+        <tbody>
+          {% for row in guide %}
+          <tr>
+            <td class="table__severity table__severity--{{ row.id }}">
+              {% if row.count %}<a href="#{{ row.id }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}
+            </td>
+            <td class="table__num">{{ row.count }}</td>
+            <td class="table__meaning">{{ row.meaning }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h3 class="section__subtitle">{{ t("Score by module") }}</h3>
+      <table class="table">
+        <tbody>
+          {% for module, score in report.score_breakdown.items() %}
+          <tr>
+            <td class="table__module">{{ module }}</td>
+            <td class="table__bar">
+              <span class="bar"><span class="bar__fill" style="width: {{ score }}%; background: {{ bar_color(score) }};"></span></span>
+            </td>
+            <td class="table__num">{{ score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <p class="note">
+        {# One line per string, on purpose: the catalogue is keyed by the text itself,
+           and a key with the template's indentation folded into it would never match. #}
+        {{ t("Every module starts at 100 and loses points per finding, capped per severity so that one talkative check cannot sink the score on its own. A finding that could not run says so rather than counting as a pass.") }}
+      </p>
+    </section>
+
+    <section class="section">
+      <h2 class="section__title">{{ t("Findings") }}</h2>
+
+      {% for group in groups %}
+      <h3 class="group" id="{{ group.id }}">
+        {{ group.label }}
+        <span class="group__count">{{ group.findings|length }}</span>
+      </h3>
+      <p class="group__meaning">{{ group.meaning }}</p>
+
+      {% for finding in group.findings %}
+      <article class="finding finding--{{ finding.severity.value }}">
+        <h4 class="finding__title">
+          <span class="finding__id">{{ finding.id }}</span>
+          {{ finding.title }}
+        </h4>
+
+        <p class="finding__desc">{{ finding.description }}</p>
+
+        {% if finding.recommendation or finding.steps or finding.commands %}
+        <div class="fix">
+          <p class="fix__title">{{ t("How to fix") }}</p>
+          {% if finding.recommendation %}
+          <p class="fix__lead">{{ finding.recommendation }}</p>
+          {% endif %}
+          {% if finding.steps %}
+          <ol class="fix__steps">
+            {% for step in finding.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+          {% if finding.commands %}
+          <pre class="fix__commands">{{ finding.commands|join('\n') }}</pre>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if finding.references %}
+        <p class="references">{{ t("see also:") }} {{ finding.references|join(" · ") }}</p>
+        {% endif %}
+
+        {% if finding.details %}
+        <details class="evidence">
+          <summary class="evidence__summary">{{ t("What the check found") }}</summary>
+          <pre class="evidence__body">{{ finding.details|tojson(indent=2) }}</pre>
+        </details>
+        {% endif %}
+      </article>
+      {% endfor %}
+      {% endfor %}
+    </section>
+
+    {% if accepted %}
+    <section class="section">
+      <h2 class="section__title">{{ t("Accepted") }}</h2>
+      <p class="lead">
+        {{ t("{count} finding(s) on this machine are accepted by a config file. They are true, and they do not count towards the score above. Each one carries the reason it was accepted and the date the acceptance runs out, after which it comes back on its own.")|replace("{count}", accepted|length|string) }}
+      </p>
+
+      {% for finding in accepted %}
+      <article class="finding finding--accepted">
+        <h4 class="finding__title">
+          <span class="finding__id">{{ finding.id }}</span>
+          {{ finding.title }}
+          <span class="accepted__until">{{ t("accepted until") }} {{ finding.accepted_until }}</span>
+        </h4>
+
+        <p class="finding__desc">{{ finding.description }}</p>
+
+        <p class="accepted__reason">
+          {%- if finding.accepted_reason -%}
+            {{ finding.accepted_reason }}
+          {%- else -%}
+            {{ t("No reason was given. An acceptance nobody wrote a reason for is one nobody will be able to defend, including whoever wrote it.") }}
+          {%- endif -%}
+        </p>
+
+        {% if finding.details %}
+        <details class="evidence">
+          <summary class="evidence__summary">What the check found</summary>
+          <pre class="evidence__body">{{ finding.details|tojson(indent=2) }}</pre>
+        </details>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <footer class="foot">
+      <p>
+        {{ t("Generated by") }} SysAudit
+        &middot;
+        <a href="https://github.com/Xyness/SysAudit">github.com/Xyness/SysAudit</a>
+      </p>
+      <p class="foot__caveat">
+        {{ t("An audit reports what it was able to look at. Checks that needed privileges it did not have are listed as informational rather than silently passed.") }}
+      </p>
+    </footer>
+
+  </div>
+</body>
+</html>
