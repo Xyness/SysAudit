@@ -103,7 +103,7 @@ A few of these are worth explaining.
 `127.0.0.1` is a service nobody outside the machine can reach, and the same service on `0.0.0.0`
 is an open door, so the finding is about the address. Six ports are expected to be on every
 interface and are not reported as exposed: 22, 53, 80, 443, 631 and 5353. On Windows the seven
-management ports — RPC, the three NetBIOS ones, SMB and both WinRM ports — get one finding
+management ports (RPC, the three NetBIOS ones, SMB and both WinRM ports) get one finding
 between them rather than seven, because a stock Windows listens on all of them out of the box
 and always will, and listing them one by one buries the ports that say something about this
 particular machine. The dynamic RPC range above 49152 is ignored for the same reason.
@@ -134,17 +134,17 @@ Access to the container socket is root on the host, not root in a container: the
 root and will mount any path into a container for whoever asks. So membership of the `docker`
 group is a second root account with no password and no sudo entry, and the finding says that
 rather than calling it a permissions issue. The same reasoning sets the levels on the daemon
-listening over TCP — the API has no authentication of its own, so a port with no client
-certificate in front of it is remote root — and on the containers themselves, where `privileged`
+listening over TCP (the API has no authentication of its own, so a port with no client
+certificate in front of it is remote root) and on the containers themselves, where `privileged`
 and a mounted socket are not hardening questions but the host.
 
 Nothing here fires on a machine without a container runtime. That is not a clean result and it is
-not reported as one; there is simply nothing to look at.
+not reported as one; there is nothing to look at.
 
 **The trust store.** A certificate authority added to this machine can sign a certificate for any
 site on the internet that the machine will then accept. The list of them should be short and
 known. The check reports the ones added locally rather than shipped with the system, and raises
-the level when one is named after a product whose job is to read TLS — a corporate proxy, or a
+the level when one is named after a product whose job is to read TLS: a corporate proxy, or a
 developer proxy left trusted after an afternoon of debugging. It is high rather than critical
 because a great many companies do install their own authority on purpose, and the finding says
 so: the problem is when nobody can tell you which of the two it is.
@@ -161,25 +161,24 @@ token in a dotfile, a password typed on a command line two months ago and still 
 None of it is a way in on its own, and all of it is what a way in is for.
 
 > **It reports where a secret is and what kind it is. It never reports what it is.** No value read
-> out of any file reaches the report, the JSON or the terminal — only paths, kinds, permissions,
+> out of any file reaches the report, the JSON or the terminal: only paths, kinds, permissions,
 > line numbers and counts. A report that quoted the key it found would be a more dangerous file
 > than the one it was warning about, and this is a file people email to each other.
 
 Whether an ssh key has a passphrase is three questions rather than one. A PKCS#8 file says so in
 its own header. A traditional PEM key carries a `Proc-Type` line when it is encrypted and nothing
-when it is not. The OpenSSH format says nothing in text either way — the cipher name is inside
-the base64, and a key with no passphrase names it `none` — so the first hundred bytes of the body
+when it is not. The OpenSSH format says nothing in text either way (the cipher name is inside
+the base64, and a key with no passphrase names it `none`), so the first hundred bytes of the body
 are decoded to read that name, and the key material itself is never read at all.
 
 The history scan is the part where precision decides whether the module is worth having. A secret
 scanner that cries wolf gets switched off, and then it is not a secret scanner. So a bare `-p` is
-`mkdir` and `docker` long before it is a password, and the short form only counts after a command
-that actually takes one that way. `PASSWORD=$SECRET` and `curl -u "$USER:$PASS"` are the habits
+`mkdir` and `docker` long before it is a password, and the short form only counts after a command that takes one that way. `PASSWORD=$SECRET` and `curl -u "$USER:$PASS"` are the habits
 this finding is asking for, so they are excluded rather than reported. What is left is a shape
 rather than a fact, and the finding says so.
 
 The walk over home directories stops at four levels and at four thousand directories, and skips
-`node_modules`, virtualenvs and package caches — a key inside one of those came with a package
+`node_modules`, virtualenvs and package caches: a key inside one of those came with a package
 and is a different problem. When it does stop early it says which directory it was in, rather
 than reporting a partial answer as a complete one.
 
@@ -190,21 +189,20 @@ people ask after a laptop is stolen.
 **Hardening.** Every other module looks for something that is wrong. This one looks for
 something that is missing, which is a different question and reads differently: nothing it finds
 is a way in on its own. Each one is a wall that was never built, and they matter on the day
-something else has already gone wrong. That is why almost all of it is medium and below — a
+something else has already gone wrong. That is why almost all of it is medium and below: a
 machine with all of it switched off is not compromised, it is a machine where the first mistake
 goes further than it had to.
 
-On Linux that is the kernel settings — ASLR, `ptrace_scope`, the protected symlink and hardlink
-flags, the ones that decide what an unprivileged process can read about the kernel — and whether
-SELinux or AppArmor is actually enforcing anything rather than merely loaded. The settings are
+On Linux that is the kernel settings (ASLR, `ptrace_scope`, the protected symlink and hardlink
+flags, the ones that decide what an unprivileged process can read about the kernel) and whether
+SELinux or AppArmor is enforcing anything rather than merely loaded. The settings are
 read out of `/proc/sys` rather than through `sysctl`, which is a file read instead of a process
 and answers the same on a container image that never installed the binary. They come out as one
 finding rather than eight, because eight small settings must not weigh as much as a firewall that
 is off, and the level depends on which of them are in it: `ptrace_scope` is the one an attacker
 uses the same afternoon rather than in combination with a second bug.
 
-On Windows it is what stands between a process running as SYSTEM and everybody's password —
-WDigest, LSA protection, Credential Guard — plus SMBv1 and LLMNR, and whether PowerShell writes
+On Windows it is what stands between a process running as SYSTEM and everybody's password (WDigest, LSA protection, Credential Guard) plus SMBv1 and LLMNR, and whether PowerShell writes
 down what it runs. LLMNR is the one where absence is the risky state: no policy value means
 multicast name resolution is on, because that is what Windows does when nobody has said
 otherwise, so the check treats a missing value as enabled rather than as unknown.
@@ -222,21 +220,20 @@ unknown rather than staying quiet, because unknown is not off and is not on. And
 module names the home directories it could not open, since a process without root can read
 exactly one of them: its own.
 
-**A search that was stopped.** The two checks that walk the filesystem — setuid binaries, and
-world-writable files — are given a clock, so that one slow mount cannot hold up the whole audit.
+**A search that was stopped.** The two checks that walk the filesystem (setuid binaries, and
+world-writable files) are given a clock, so that one slow mount cannot hold up the whole audit.
 When that clock runs out the command comes back with nothing, which is exactly what it comes back
 with on a machine that has nothing to find. Only one of those is a pass, so the walk reports
 which directories it never got to the end of, and says that what is under them was not checked.
 
-**The ssh daemon's configuration.** Not its permissions — those are checked with the other
-sensitive files — but what it says. Root login, empty passwords, password authentication at all,
+**The ssh daemon's configuration.** Not its permissions (those are checked with the other
+sensitive files) but what it says. Root login, empty passwords, password authentication at all,
 and the algorithms it was told to keep offering after OpenSSH stopped enabling them.
 
 The configuration is read from `sshd -T` where that works, and from the file where it does not,
 and the report says which of the two it was. The difference is the whole check:
 `PasswordAuthentication` defaults to yes, so a file that does not mention it and a file that
-turns it off read identically and behave the opposite way. `sshd -T` prints what the daemon will
-actually use with the includes followed and the defaults filled in, and it needs to read the host
+turns it off read identically and behave the opposite way. `sshd -T` prints what the daemon will use with the includes followed and the defaults filled in, and it needs to read the host
 keys, which is why it needs root.
 
 Reading the file directly, the `Include` directives are followed and the `Match` blocks are not:
@@ -278,8 +275,7 @@ flagging it would cost more in false alarms than it is worth.
 
 A lot of the interesting checks need root: reading `/etc/shadow`, pulling failed login attempts,
 walking system directories. Without it the audit still runs, skips what it cannot reach and lists
-each skipped check as informational, so an unprivileged score is optimistic by construction. For
-the real picture:
+each skipped check as informational, so an unprivileged score is optimistic by construction. For the full picture:
 
 ```bash
 sudo sysaudit run
@@ -305,7 +301,7 @@ and language ecosystems and has no ecosystem for Windows software, so an empty r
 be an absence of an answer dressed up as a good one.
 
 **Severities.** The advisory's own rating wins where it has one. Otherwise the base score is
-computed from the CVSS vector, because a vector is what OSV actually stores in that field: the
+computed from the CVSS vector, because a vector is what OSV stores in that field: the
 string `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, not a number. v3.0, v3.1 and v2 are
 computed in `cvss.py` against the formulas in their own specifications, rounding included. v4 is
 not, because v4 scores off a published lookup table rather than off a formula, and a guess at it
@@ -353,7 +349,7 @@ would produce if it fired, so a catalogue that has drifted out of step with the 
 something that can happen here. The same parse is what the test suite compares the translation
 catalogue against, because two implementations of the same read would eventually disagree.
 
-Several checks answer more than one way — `NET-005` is the firewall and it has six — so `explain`
+Several checks answer more than one way (`NET-005` is the firewall and it has six), so `explain`
 prints them as what they are rather than merging them into a description of the id. Where the
 level depends on what was found, it says the ceiling and then says what else it can be.
 
@@ -374,7 +370,7 @@ sysaudit run -f json -o audit.json
 sysaudit fix audit.json --severity high
 ```
 
-It writes `sysaudit_fix.sh`, or `.ps1` when the report came from Windows — the commands in a
+It writes `sysaudit_fix.sh`, or `.ps1` when the report came from Windows: the commands in a
 report were chosen for the machine it came from, so the script follows the report rather than
 whatever is generating it.
 
@@ -394,8 +390,7 @@ about those.
 ## The report
 
 One `.html` file, written to be read rather than clicked through: no JavaScript, nothing
-collapsed, the whole thing on the page at once. It opens with the score, what each severity is
-actually asking of you, and the per-module breakdown, then lists the findings worst first.
+collapsed, the whole thing on the page at once. It opens with the score, what each severity asks of you, and the per-module breakdown, then lists the findings worst first.
 
 Every finding that can be fixed carries the fix rather than a hint at one: a sentence saying what
 to do, the steps in order, and the commands, chosen for the system the audit ran on. Where there
@@ -425,12 +420,11 @@ finding are never touched at all: a command is the same in every language, and t
 would be the worst thing this could do.
 
 The catalogue is keyed by the English text as it is written in the source, which keeps the checks
-readable — a finding says what it says, in place, with nothing to follow — and which means a
+readable (a finding says what it says, in place, with nothing to follow) and which means a
 reworded finding can strand its translation. `scripts/extract_strings.py` reads the module sources
 with `ast` and the test suite compares what it finds against what the catalogue holds, so that is
 a failing build rather than a sentence that quietly reverts to English. A sentence with a number in
-it is stored as a template: the English one is compiled to a regex, matched against what the check
-actually produced, and the captured pieces are put back into the French. Anything that does not
+it is stored as a template: the English one is compiled to a regex, matched against what the check produced, and the captured pieces are put back into the French. Anything that does not
 match comes back as it went in, which is English, and is correct.
 
 ## Accepting a finding
@@ -451,7 +445,7 @@ expires = 2027-01-01
 
 An accepted finding stops counting towards the score. That is the only thing it stops doing. It
 is still in the report, in a section of its own, with the reason printed next to it and the date
-the acceptance runs out — because a finding that disappeared would be a config file that edits
+the acceptance runs out, because a finding that disappeared would be a config file that edits
 reality, and the next person to read the report would have no way of knowing what had been
 decided for them.
 
@@ -501,7 +495,7 @@ ignore_paths = ["/srv/build", "/var/tmp/*.log"]
 
 A profile is a named set of the same values you could write by hand. `default` is what the tool
 has always used, `server` expects 22, 53, 80 and 443, `workstation` expects neither ssh nor a web
-server — a laptop answering on 22 is worth a sentence — and `hardened` expects nothing and asks
+server (a laptop answering on 22 is worth a sentence) and `hardened` expects nothing and asks
 about everything reachable.
 
 The two counts move with the profile for the same reason the ports do. A server on the internet
@@ -530,7 +524,7 @@ sysaudit merge hosts/*.json --fail-on high  # for a pipeline over a fleet
 What it adds over reading them one at a time is the column you cannot see from inside one report:
 which findings are on every machine rather than on this one. Those are the ones where the decision
 was made the same way everywhere, and where fixing it once at the source is worth more than fixing
-it once per host. The other half of that list — what is wrong on exactly one machine — is in the
+it once per host. The other half of that list (what is wrong on exactly one machine) is in the
 JSON as `only_here`.
 
 Two things it is careful about. Two reports of the same host are one machine: the newer wins and
@@ -542,8 +536,7 @@ correctly when you open it this month.
 
 ## Comparing two runs
 
-The score is a house scale, it is not calibrated against anything, and the thing it is actually
-good for is comparing a machine to itself. That is `diff`:
+The score is a house scale, it is not calibrated against anything, and what it is good for is comparing a machine to itself. That is `diff`:
 
 ```bash
 sysaudit run --quiet -f json -o monday.json
@@ -589,7 +582,7 @@ and a green build on a crashed module is the one result that means nothing. This
 runs with `--strict` after it audits the runner.
 
 The reasons go to stderr, so `--quiet` still says why the build failed, and the report is on disk
-either way — a failed build leaves behind the file explaining itself.
+either way: a failed build leaves behind the file explaining itself.
 
 The JSON carries `counts`, `score`, `score_breakdown`, every finding with its steps and commands,
 and a `modules` list saying how long each module took and whether it survived. For a gate the
@@ -615,7 +608,7 @@ On Windows it goes through PowerShell and reads JSON back rather than reading wh
 printed, because that text is translated: `netsh` says `State ON` on an English machine and
 something else entirely on a French one, and a check that greps for `ON` quietly reports the
 wrong thing on half the planet. For the same reason the well-known accounts and groups are
-matched by SID and not by name — Administrators is `Administrateurs` on a French install and
+matched by SID and not by name: Administrators is `Administrateurs` on a French install and
 `Administratoren` on a German one, and Everyone is not called Everyone either.
 
 The report is written as UTF-8 whatever the locale says, which is not a detail: a report written
@@ -656,8 +649,8 @@ the whole way down. A module that raises does not take the report with it: the f
 finding of its own, the row in the module table turns red, and the rest carries on.
 
 `system` and `auth` are packages rather than files, because the checks in them outgrew one.
-Nothing about that is visible from outside — the findings still carry `module="system"`, `-m auth`
-still selects it, the score breakdown still has one line each — and the package answers for any
+Nothing about that is visible from outside (the findings still carry `module="system"`, `-m auth`
+still selects it, the score breakdown still has one line each) and the package answers for any
 name in it, so which file a check lives in is not something a caller has to know.
 
 Adding one means dropping a file in `sysaudit/modules/`, exposing
@@ -678,7 +671,7 @@ of the tool is the most tested part and the least likely to be run by hand, so t
 driven by a stub that answers PowerShell expressions with canned JSON, which means the whole
 Windows surface runs on the Linux runner too. The rest goes to the scoring caps, the UTF-8 round
 trip, the CVSS arithmetic against the worked examples in the specification, and the handful of
-places where an unreadable answer must not turn into a pass — including the one in the diff,
+places where an unreadable answer must not turn into a pass, including the one in the diff,
 where a module that crashed must not read as an afternoon of fixes.
 
 CI runs the suite on Linux across 3.10, 3.11 and 3.12, and on macOS and Windows on 3.12. Then it
